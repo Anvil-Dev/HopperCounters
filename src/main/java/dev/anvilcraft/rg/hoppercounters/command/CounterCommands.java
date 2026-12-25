@@ -1,7 +1,6 @@
 package dev.anvilcraft.rg.hoppercounters.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.anvilcraft.rg.hoppercounters.counter.HopperCounter;
 import dev.anvilcraft.rg.hoppercounters.counter.HopperCounterManager;
@@ -9,6 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -134,9 +134,9 @@ public final class CounterCommands {
                 return 1;
             }))
             .then(Commands.literal("interval")
-                .then(Commands.argument("ticks", IntegerArgumentType.integer(20, 72000))
+                .then(Commands.argument("ticks", IntegerArgument.integer(20, 72000))
                     .executes(ctx -> {
-                        int ticks = IntegerArgumentType.getInteger(ctx, "ticks");
+                        int ticks = IntegerArgument.getInteger(ctx, "ticks");
                         HopperCounterManager.getInstance().setBroadcastIntervalTicks(ticks);
                         ctx.getSource().sendSuccess(
                             () -> Component.literal("Broadcast interval set to " + ticks + " ticks.").withStyle(ChatFormatting.AQUA),
