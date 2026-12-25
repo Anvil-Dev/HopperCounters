@@ -1,0 +1,15 @@
+{
+  "rolling_gate.category.hopper": "漏斗",
+  "rolling_gate.category.creative": "创造",
+
+  "hopper_counters.rolling_gate.rule.hopper_counters": "漏斗计数器",
+  "hopper_counters.rolling_gate.rule.hopper_counters.desc": "指向彩色羊毛方块的漏斗将按颜色统计并销毁物品，使用 /counter 与 /xcounter 查看速率。",
+  "hopper_counters.rolling_gate.rule.hopper_counters_unlimited_speed": "无限速率漏斗计数器",
+  "hopper_counters.rolling_gate.rule.hopper_counters_unlimited_speed.desc": "允许指向彩色羊毛的漏斗每刻无冷却处理整组物品。",
+  "hopper_counters.rolling_gate.rule.hopper_no_item_cost": "漏斗无限物品",
+  "hopper_counters.rolling_gate.rule.hopper_no_item_cost.desc": "漏斗转移物品时不消耗自身源物品（创造测试辅助）。",
+  "hopper_counters.rolling_gate.rule.hopper_suction_disabled": "禁用漏斗吸取掉落物",
+  "hopper_counters.rolling_gate.rule.hopper_suction_disabled.desc": "禁用漏斗与漏斗矿车从世界中吸取掉落物实体。",
+  "hopper_counters.rolling_gate.rule.hopper_minecart_item_transfer": "漏斗矿车直接输出物品",
+  "hopper_counters.rolling_gate.rule.hopper_minecart_item_transfer.desc": "允许漏斗矿车直接向相邻容器或羊毛计数器推送物品。"
+}

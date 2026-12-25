@@ -1,0 +1,15 @@
+{
+  "rolling_gate.category.hopper": "Hopper",
+  "rolling_gate.category.creative": "Creative",
+
+  "hopper_counters.rolling_gate.rule.hopper_counters": "Hopper Counters",
+  "hopper_counters.rolling_gate.rule.hopper_counters.desc": "Hoppers pointing into colored wool blocks count and void items by wool color. Use /counter and /xcounter to inspect rates.",
+  "hopper_counters.rolling_gate.rule.hopper_counters_unlimited_speed": "Hopper Counters Unlimited Speed",
+  "hopper_counters.rolling_gate.rule.hopper_counters_unlimited_speed.desc": "Allow hoppers pointing into colored wool blocks to process full stacks per tick with zero cooldown.",
+  "hopper_counters.rolling_gate.rule.hopper_no_item_cost": "Hopper No Item Cost",
+  "hopper_counters.rolling_gate.rule.hopper_no_item_cost.desc": "Hoppers do not consume source items when transferring (creative testing helper).",
+  "hopper_counters.rolling_gate.rule.hopper_suction_disabled": "Hopper Suction Disabled",
+  "hopper_counters.rolling_gate.rule.hopper_suction_disabled.desc": "Disable hoppers and hopper minecarts from sucking dropped item entities from the world.",
+  "hopper_counters.rolling_gate.rule.hopper_minecart_item_transfer": "Hopper Minecart Item Transfer",
+  "hopper_counters.rolling_gate.rule.hopper_minecart_item_transfer.desc": "Allow hopper minecarts to directly push items into adjacent containers or wool counters."
+}
