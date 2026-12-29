@@ -2,10 +2,12 @@ package dev.anvilcraft.rg.hoppercounters.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import dev.anvilcraft.rg.hoppercounters.HopperCountersServerRules;
 import dev.anvilcraft.rg.hoppercounters.counter.HopperCounter;
 import dev.anvilcraft.rg.hoppercounters.counter.HopperCounterManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IntegerArgument;
@@ -36,11 +38,21 @@ public final class CounterCommands {
         registerXCounterCommand(dispatcher, buildContext);
     }
 
+    private static boolean checkCountersEnabled(@NotNull CommandSourceStack source) {
+        if (!HopperCountersServerRules.hopperCounters) {
+            source.sendFailure(Component.literal("Hopper counters are disabled. Enable the 'hopperCounters' rule via /rg."));
+            return false;
+        }
+        return true;
+    }
+
     private static void registerCounterCommand(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("counter")
             .executes(ctx -> listAllCounters(ctx.getSource(), false))
             .then(Commands.literal("reset")
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(ctx -> {
+                    if (!checkCountersEnabled(ctx.getSource())) return 0;
                     MinecraftServer server = ctx.getSource().getServer();
                     HopperCounterManager.getInstance().resetAll(server);
                     ctx.getSource().sendSuccess(
@@ -58,7 +70,9 @@ public final class CounterCommands {
                     .executes(ctx -> showColorCounter(ctx.getSource(), color, true))
                 )
                 .then(Commands.literal("reset")
+                    .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                     .executes(ctx -> {
+                        if (!checkCountersEnabled(ctx.getSource())) return 0;
                         MinecraftServer server = ctx.getSource().getServer();
                         HopperCounterManager.getInstance().resetColor(server, color);
                         ctx.getSource().sendSuccess(
@@ -101,7 +115,9 @@ public final class CounterCommands {
 
         // /xcounter broadcast <on|off|realtime|gametime|interval <ticks>|color <color|all>>
         LiteralArgumentBuilder<CommandSourceStack> broadcastBranch = Commands.literal("broadcast")
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
             .then(Commands.literal("on").executes(ctx -> {
+                if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastEnabled(true);
                 ctx.getSource().sendSuccess(
                     () -> Component.literal("Hopper counter broadcast enabled.").withStyle(ChatFormatting.GREEN),
@@ -110,6 +126,7 @@ public final class CounterCommands {
                 return 1;
             }))
             .then(Commands.literal("off").executes(ctx -> {
+                if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastEnabled(false);
                 ctx.getSource().sendSuccess(
                     () -> Component.literal("Hopper counter broadcast disabled.").withStyle(ChatFormatting.RED),
@@ -118,6 +135,7 @@ public final class CounterCommands {
                 return 1;
             }))
             .then(Commands.literal("realtime").executes(ctx -> {
+                if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastRealtime(true);
                 ctx.getSource().sendSuccess(
                     () -> Component.literal("Hopper counter broadcast set to realtime.").withStyle(ChatFormatting.AQUA),
@@ -126,6 +144,7 @@ public final class CounterCommands {
                 return 1;
             }))
             .then(Commands.literal("gametime").executes(ctx -> {
+                if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastRealtime(false);
                 ctx.getSource().sendSuccess(
                     () -> Component.literal("Hopper counter broadcast set to gametime.").withStyle(ChatFormatting.AQUA),
@@ -136,6 +155,7 @@ public final class CounterCommands {
             .then(Commands.literal("interval")
                 .then(Commands.argument("ticks", IntegerArgument.integer(20, 72000))
                     .executes(ctx -> {
+                        if (!checkCountersEnabled(ctx.getSource())) return 0;
                         int ticks = IntegerArgument.getInteger(ctx, "ticks");
                         HopperCounterManager.getInstance().setBroadcastIntervalTicks(ticks);
                         ctx.getSource().sendSuccess(
@@ -149,6 +169,7 @@ public final class CounterCommands {
 
         LiteralArgumentBuilder<CommandSourceStack> broadcastColorBranch = Commands.literal("color")
             .then(Commands.literal("all").executes(ctx -> {
+                if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastColor(null);
                 ctx.getSource().sendSuccess(
                     () -> Component.literal("Broadcast target set to all active colors.").withStyle(ChatFormatting.AQUA),
@@ -158,6 +179,7 @@ public final class CounterCommands {
             }));
         for (DyeColor color : DyeColor.values()) {
             broadcastColorBranch.then(Commands.literal(color.getName()).executes(ctx -> {
+                if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastColor(color);
                 ctx.getSource().sendSuccess(
                     () -> Component.literal("Broadcast target set to ")
@@ -171,10 +193,12 @@ public final class CounterCommands {
         root.then(broadcastBranch);
 
         // /xcounter reset <color> [<item>]
-        LiteralArgumentBuilder<CommandSourceStack> resetBranch = Commands.literal("reset");
+        LiteralArgumentBuilder<CommandSourceStack> resetBranch = Commands.literal("reset")
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
         for (DyeColor color : DyeColor.values()) {
             resetBranch.then(Commands.literal(color.getName())
                 .executes(ctx -> {
+                    if (!checkCountersEnabled(ctx.getSource())) return 0;
                     HopperCounterManager.getInstance().resetColor(ctx.getSource().getServer(), color);
                     ctx.getSource().sendSuccess(
                         () -> Component.literal("Reset ")
@@ -186,6 +210,7 @@ public final class CounterCommands {
                 })
                 .then(Commands.argument("item", ItemArgument.item())
                     .executes(ctx -> {
+                        if (!checkCountersEnabled(ctx.getSource())) return 0;
                         Item item = ItemArgument.getItem(ctx, "item").item().value();
                         boolean removed = HopperCounterManager.getInstance().resetItem(color, item);
                         if (removed) {
@@ -213,6 +238,7 @@ public final class CounterCommands {
     }
 
     private static int listAllCounters(@NotNull CommandSourceStack source, boolean realtime) {
+        if (!checkCountersEnabled(source)) return 0;
         MinecraftServer server = source.getServer();
         List<HopperCounter> active = HopperCounterManager.getInstance().getActiveCounters();
         if (active.isEmpty()) {
@@ -233,6 +259,7 @@ public final class CounterCommands {
     }
 
     private static int showColorCounter(@NotNull CommandSourceStack source, @NotNull DyeColor color, boolean realtime) {
+        if (!checkCountersEnabled(source)) return 0;
         MinecraftServer server = source.getServer();
         HopperCounter counter = HopperCounterManager.getInstance().getCounter(color);
         for (Component line : counter.formatReport(server, realtime)) {
@@ -242,6 +269,7 @@ public final class CounterCommands {
     }
 
     private static int showXCounterStatus(@NotNull CommandSourceStack source) {
+        if (!checkCountersEnabled(source)) return 0;
         HopperCounterManager manager = HopperCounterManager.getInstance();
         String target = manager.getBroadcastColor() == null ? "all" : manager.getBroadcastColor().getName();
         String mode = manager.isBroadcastRealtime() ? "realtime" : "gametime";
@@ -262,6 +290,7 @@ public final class CounterCommands {
         @NotNull DyeColor color2,
         boolean realtime
     ) {
+        if (!checkCountersEnabled(source)) return 0;
         MinecraftServer server = source.getServer();
         HopperCounter c1 = HopperCounterManager.getInstance().getCounter(color1);
         HopperCounter c2 = HopperCounterManager.getInstance().getCounter(color2);

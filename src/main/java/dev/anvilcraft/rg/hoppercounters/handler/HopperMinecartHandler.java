@@ -49,14 +49,17 @@ public final class HopperMinecartHandler {
             return;
         }
         // Vanilla hopper transfer cadence (every 8 ticks unless unlimited counter speed applies)
-        if (minecart.tickCount % 8 != 0) {
+        boolean unlimitedCounter = HopperCountersServerRules.hopperCounters
+            && HopperCountersServerRules.hopperCountersUnlimitedSpeed;
+        if (!unlimitedCounter && minecart.tickCount % 8 != 0) {
             return;
         }
+        boolean woolOnly = unlimitedCounter && (minecart.tickCount % 8 != 0);
 
         BlockPos origin = minecart.blockPosition();
         for (Direction dir : PUSH_DIRECTIONS) {
             BlockPos targetPos = origin.relative(dir);
-            if (this.tryPushInto(level, minecart, targetPos, dir.getOpposite())) {
+            if (this.tryPushInto(level, minecart, targetPos, dir.getOpposite(), woolOnly)) {
                 return;
             }
         }
@@ -66,7 +69,8 @@ public final class HopperMinecartHandler {
         @NotNull ServerLevel level,
         @NotNull MinecartHopper minecart,
         @NotNull BlockPos targetPos,
-        @NotNull Direction insertSide
+        @NotNull Direction insertSide,
+        boolean woolOnly
     ) {
         // 1. Check colored wool counter first when hopperCounters is enabled
         if (HopperCountersServerRules.hopperCounters) {
@@ -74,6 +78,9 @@ public final class HopperMinecartHandler {
             if (woolColor != null) {
                 return this.pushIntoWoolCounter(level, minecart, woolColor);
             }
+        }
+        if (woolOnly) {
+            return false;
         }
 
         // 2. Check vanilla Container at targetPos

@@ -51,6 +51,9 @@ public abstract class HopperBlockEntityMixin {
         if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
+        // Clear any stale ThreadLocal state left by an exceptional prior invocation
+        HOPPER_COUNTERS_SNAPSHOT.remove();
+        SUPPRESS_NEXT_COOLDOWN.remove();
 
         // Fast-path colored wool counter
         if (HopperCountersServerRules.hopperCounters) {
@@ -116,11 +119,14 @@ public abstract class HopperBlockEntityMixin {
     ) {
         ItemStack[] snap = HOPPER_COUNTERS_SNAPSHOT.get();
         if (snap != null) {
-            HOPPER_COUNTERS_SNAPSHOT.remove();
-            if (Boolean.TRUE.equals(cir.getReturnValue())) {
-                for (int i = 0; i < snap.length && i < hopper.getContainerSize(); i++) {
-                    hopper.setItem(i, snap[i]);
+            try {
+                if (Boolean.TRUE.equals(cir.getReturnValue())) {
+                    for (int i = 0; i < snap.length && i < hopper.getContainerSize(); i++) {
+                        hopper.setItem(i, snap[i]);
+                    }
                 }
+            } finally {
+                HOPPER_COUNTERS_SNAPSHOT.remove();
             }
         }
     }
@@ -128,7 +134,7 @@ public abstract class HopperBlockEntityMixin {
     @Inject(method = "setCooldown", at = @At("HEAD"), cancellable = true)
     private void hopperCounters$suppressCooldownForUnlimited(int cooldownTime, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
         if (cooldownTime > 0 && Boolean.TRUE.equals(SUPPRESS_NEXT_COOLDOWN.get())) {
-            SUPPRESS_NEXT_COOLDOWN.set(Boolean.FALSE);
+            SUPPRESS_NEXT_COOLDOWN.remove();
             ci.cancel();
         }
     }
