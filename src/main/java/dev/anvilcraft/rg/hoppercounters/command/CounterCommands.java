@@ -2,6 +2,7 @@ package dev.anvilcraft.rg.hoppercounters.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import dev.anvilcraft.rg.api.server.TranslationUtil;
 import dev.anvilcraft.rg.hoppercounters.HopperCountersServerRules;
 import dev.anvilcraft.rg.hoppercounters.counter.HopperCounter;
 import dev.anvilcraft.rg.hoppercounters.counter.HopperCounterManager;
@@ -40,7 +41,7 @@ public final class CounterCommands {
 
     private static boolean checkCountersEnabled(@NotNull CommandSourceStack source) {
         if (!HopperCountersServerRules.hopperCounters) {
-            source.sendFailure(Component.literal("Hopper counters are disabled. Enable the 'hopperCounters' rule via /rg."));
+            source.sendFailure(TranslationUtil.trans("hopper_counters.command.disabled"));
             return false;
         }
         return true;
@@ -56,7 +57,7 @@ public final class CounterCommands {
                     MinecraftServer server = ctx.getSource().getServer();
                     HopperCounterManager.getInstance().resetAll(server);
                     ctx.getSource().sendSuccess(
-                        () -> Component.literal("Reset all hopper counters.").withStyle(ChatFormatting.YELLOW),
+                        () -> TranslationUtil.trans("hopper_counters.command.reset.all").withStyle(ChatFormatting.YELLOW),
                         true
                     );
                     return 1;
@@ -75,10 +76,10 @@ public final class CounterCommands {
                         if (!checkCountersEnabled(ctx.getSource())) return 0;
                         MinecraftServer server = ctx.getSource().getServer();
                         HopperCounterManager.getInstance().resetColor(server, color);
+                        Component colorLabel = Component.literal(color.getName()).withStyle(HopperCounter.toChatFormatting(color));
                         ctx.getSource().sendSuccess(
-                            () -> Component.literal("Reset ")
-                                .append(Component.literal(color.getName()).withStyle(HopperCounter.toChatFormatting(color)))
-                                .append(Component.literal(" hopper counter.").withStyle(ChatFormatting.YELLOW)),
+                            () -> TranslationUtil.trans("hopper_counters.command.reset.color", colorLabel)
+                                .withStyle(ChatFormatting.YELLOW),
                             true
                         );
                         return 1;
@@ -120,7 +121,7 @@ public final class CounterCommands {
                 if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastEnabled(true);
                 ctx.getSource().sendSuccess(
-                    () -> Component.literal("Hopper counter broadcast enabled.").withStyle(ChatFormatting.GREEN),
+                    () -> TranslationUtil.trans("hopper_counters.command.xcounter.broadcast.on").withStyle(ChatFormatting.GREEN),
                     true
                 );
                 return 1;
@@ -129,7 +130,7 @@ public final class CounterCommands {
                 if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastEnabled(false);
                 ctx.getSource().sendSuccess(
-                    () -> Component.literal("Hopper counter broadcast disabled.").withStyle(ChatFormatting.RED),
+                    () -> TranslationUtil.trans("hopper_counters.command.xcounter.broadcast.off").withStyle(ChatFormatting.RED),
                     true
                 );
                 return 1;
@@ -138,7 +139,7 @@ public final class CounterCommands {
                 if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastRealtime(true);
                 ctx.getSource().sendSuccess(
-                    () -> Component.literal("Hopper counter broadcast set to realtime.").withStyle(ChatFormatting.AQUA),
+                    () -> TranslationUtil.trans("hopper_counters.command.xcounter.broadcast.realtime").withStyle(ChatFormatting.AQUA),
                     true
                 );
                 return 1;
@@ -147,7 +148,7 @@ public final class CounterCommands {
                 if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastRealtime(false);
                 ctx.getSource().sendSuccess(
-                    () -> Component.literal("Hopper counter broadcast set to gametime.").withStyle(ChatFormatting.AQUA),
+                    () -> TranslationUtil.trans("hopper_counters.command.xcounter.broadcast.gametime").withStyle(ChatFormatting.AQUA),
                     true
                 );
                 return 1;
@@ -159,7 +160,8 @@ public final class CounterCommands {
                         int ticks = IntegerArgument.getInteger(ctx, "ticks");
                         HopperCounterManager.getInstance().setBroadcastIntervalTicks(ticks);
                         ctx.getSource().sendSuccess(
-                            () -> Component.literal("Broadcast interval set to " + ticks + " ticks.").withStyle(ChatFormatting.AQUA),
+                            () -> TranslationUtil.trans("hopper_counters.command.xcounter.broadcast.interval", String.valueOf(ticks))
+                                .withStyle(ChatFormatting.AQUA),
                             true
                         );
                         return 1;
@@ -172,7 +174,7 @@ public final class CounterCommands {
                 if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastColor(null);
                 ctx.getSource().sendSuccess(
-                    () -> Component.literal("Broadcast target set to all active colors.").withStyle(ChatFormatting.AQUA),
+                    () -> TranslationUtil.trans("hopper_counters.command.xcounter.broadcast.target.all").withStyle(ChatFormatting.AQUA),
                     true
                 );
                 return 1;
@@ -181,9 +183,10 @@ public final class CounterCommands {
             broadcastColorBranch.then(Commands.literal(color.getName()).executes(ctx -> {
                 if (!checkCountersEnabled(ctx.getSource())) return 0;
                 HopperCounterManager.getInstance().setBroadcastColor(color);
+                Component colorLabel = Component.literal(color.getName()).withStyle(HopperCounter.toChatFormatting(color));
                 ctx.getSource().sendSuccess(
-                    () -> Component.literal("Broadcast target set to ")
-                        .append(Component.literal(color.getName()).withStyle(HopperCounter.toChatFormatting(color))),
+                    () -> TranslationUtil.trans("hopper_counters.command.xcounter.broadcast.target.color", colorLabel)
+                        .withStyle(ChatFormatting.AQUA),
                     true
                 );
                 return 1;
@@ -200,10 +203,10 @@ public final class CounterCommands {
                 .executes(ctx -> {
                     if (!checkCountersEnabled(ctx.getSource())) return 0;
                     HopperCounterManager.getInstance().resetColor(ctx.getSource().getServer(), color);
+                    Component colorLabel = Component.literal(color.getName()).withStyle(HopperCounter.toChatFormatting(color));
                     ctx.getSource().sendSuccess(
-                        () -> Component.literal("Reset ")
-                            .append(Component.literal(color.getName()).withStyle(HopperCounter.toChatFormatting(color)))
-                            .append(Component.literal(" counter.").withStyle(ChatFormatting.YELLOW)),
+                        () -> TranslationUtil.trans("hopper_counters.command.xcounter.reset.color", colorLabel)
+                            .withStyle(ChatFormatting.YELLOW),
                         true
                     );
                     return 1;
@@ -214,18 +217,16 @@ public final class CounterCommands {
                         Item item = ItemArgument.getItem(ctx, "item").item().value();
                         boolean removed = HopperCounterManager.getInstance().resetItem(color, item);
                         if (removed) {
+                            Component itemName = item.getName(new ItemStack(item)).copy().withStyle(ChatFormatting.AQUA);
+                            Component colorLabel = Component.literal(color.getName()).withStyle(HopperCounter.toChatFormatting(color));
                             ctx.getSource().sendSuccess(
-                                () -> Component.literal("Removed ")
-                                    .append(item.getName(new ItemStack(item)).copy().withStyle(ChatFormatting.AQUA))
-                                    .append(Component.literal(" from "))
-                                    .append(Component.literal(color.getName()).withStyle(HopperCounter.toChatFormatting(color)))
-                                    .append(Component.literal(" counter.")),
+                                () -> TranslationUtil.trans("hopper_counters.command.xcounter.reset.item", itemName, colorLabel),
                                 true
                             );
                             return 1;
                         }
                         ctx.getSource().sendFailure(
-                            Component.literal("Item not found in " + color.getName() + " counter.")
+                            TranslationUtil.trans("hopper_counters.command.xcounter.reset.item_not_found", color.getName())
                         );
                         return 0;
                     })
@@ -243,13 +244,13 @@ public final class CounterCommands {
         List<HopperCounter> active = HopperCounterManager.getInstance().getActiveCounters();
         if (active.isEmpty()) {
             source.sendSuccess(
-                () -> Component.literal("No active hopper counters.").withStyle(ChatFormatting.GRAY),
+                () -> TranslationUtil.trans("hopper_counters.command.none_active").withStyle(ChatFormatting.GRAY),
                 false
             );
             return 0;
         }
         source.sendSuccess(
-            () -> Component.literal("=== Active Hopper Counters ===").withStyle(ChatFormatting.GOLD),
+            () -> TranslationUtil.trans("hopper_counters.command.list.header").withStyle(ChatFormatting.GOLD),
             false
         );
         for (HopperCounter counter : active) {
@@ -271,14 +272,23 @@ public final class CounterCommands {
     private static int showXCounterStatus(@NotNull CommandSourceStack source) {
         if (!checkCountersEnabled(source)) return 0;
         HopperCounterManager manager = HopperCounterManager.getInstance();
-        String target = manager.getBroadcastColor() == null ? "all" : manager.getBroadcastColor().getName();
-        String mode = manager.isBroadcastRealtime() ? "realtime" : "gametime";
+        Component target = manager.getBroadcastColor() == null
+            ? TranslationUtil.trans("hopper_counters.command.target.all")
+            : Component.literal(manager.getBroadcastColor().getName());
+        Component mode = TranslationUtil.trans(
+            manager.isBroadcastRealtime() ? "hopper_counters.command.mode.realtime" : "hopper_counters.command.mode.gametime"
+        );
+        Component state = TranslationUtil.trans(
+            manager.isBroadcastEnabled() ? "hopper_counters.command.state.on" : "hopper_counters.command.state.off"
+        ).withStyle(manager.isBroadcastEnabled() ? ChatFormatting.GREEN : ChatFormatting.RED);
         source.sendSuccess(
-            () -> Component.literal("[xcounter] Broadcast: ").withStyle(ChatFormatting.DARK_AQUA)
-                .append(Component.literal(manager.isBroadcastEnabled() ? "ON" : "OFF")
-                    .withStyle(manager.isBroadcastEnabled() ? ChatFormatting.GREEN : ChatFormatting.RED))
-                .append(Component.literal(" | Interval: " + manager.getBroadcastIntervalTicks() + "t | Target: " + target + " (" + mode + ")")
-                    .withStyle(ChatFormatting.GRAY)),
+            () -> TranslationUtil.trans(
+                "hopper_counters.command.xcounter.status",
+                state,
+                String.valueOf(manager.getBroadcastIntervalTicks()),
+                target,
+                mode
+            ).withStyle(ChatFormatting.DARK_AQUA),
             false
         );
         return listAllCounters(source, manager.isBroadcastRealtime());
@@ -297,16 +307,21 @@ public final class CounterCommands {
         double r1 = c1.getRatePerHour(server, realtime);
         double r2 = c2.getRatePerHour(server, realtime);
         double diff = r1 - r2;
+        String r1Str = String.format(Locale.ROOT, "%.1f", r1);
+        String r2Str = String.format(Locale.ROOT, "%.1f", r2);
+        String diffStr = String.format(Locale.ROOT, "%+.1f", diff);
         String ratio = r2 > 0.0 ? String.format(Locale.ROOT, "%.2fx", r1 / r2) : "N/A";
-        String mode = realtime ? "realtime" : "gametime";
+        Component mode = TranslationUtil.trans(
+            realtime ? "hopper_counters.command.mode.realtime" : "hopper_counters.command.mode.gametime"
+        );
+        Component c1Label = Component.literal(color1.getName()).withStyle(HopperCounter.toChatFormatting(color1));
+        Component c2Label = Component.literal(color2.getName()).withStyle(HopperCounter.toChatFormatting(color2));
 
         source.sendSuccess(
-            () -> Component.literal("[xcounter compare (" + mode + ")] ").withStyle(ChatFormatting.GOLD)
-                .append(Component.literal(color1.getName()).withStyle(HopperCounter.toChatFormatting(color1)))
-                .append(Component.literal(String.format(Locale.ROOT, " %.1f/h vs ", r1)).withStyle(ChatFormatting.WHITE))
-                .append(Component.literal(color2.getName()).withStyle(HopperCounter.toChatFormatting(color2)))
-                .append(Component.literal(String.format(Locale.ROOT, " %.1f/h | Delta: %+.1f/h | Ratio: %s", r2, diff, ratio))
-                    .withStyle(ChatFormatting.AQUA)),
+            () -> TranslationUtil.trans(
+                "hopper_counters.command.xcounter.compare",
+                mode, c1Label, r1Str, c2Label, r2Str, diffStr, ratio
+            ).withStyle(ChatFormatting.GOLD),
             false
         );
         return 1;

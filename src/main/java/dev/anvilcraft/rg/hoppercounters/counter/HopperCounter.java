@@ -1,5 +1,6 @@
 package dev.anvilcraft.rg.hoppercounters.counter;
 
+import dev.anvilcraft.rg.api.server.TranslationUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -129,7 +130,7 @@ public final class HopperCounter {
         if (this.itemCounts.isEmpty()) {
             lines.add(
                 Component.literal("[" + colorName + "] ").withStyle(colorFmt)
-                    .append(Component.literal("No items counted yet.").withStyle(ChatFormatting.GRAY))
+                    .append(TranslationUtil.trans("hopper_counters.command.counter.empty").withStyle(ChatFormatting.GRAY))
             );
             return lines;
         }
@@ -137,11 +138,18 @@ public final class HopperCounter {
         long total = this.getTotalItems();
         double minutes = this.getElapsedMinutes(server, realtime);
         double perHour = minutes <= 0.0 ? 0.0 : (total / minutes) * 60.0;
-        String modeTag = realtime ? "realtime" : "gametime";
+        Component modeTag = TranslationUtil.trans(
+            realtime ? "hopper_counters.command.mode.realtime" : "hopper_counters.command.mode.gametime"
+        );
 
         MutableComponent header = Component.literal("[" + colorName + "] ").withStyle(colorFmt, ChatFormatting.BOLD)
-            .append(Component.literal(String.format(Locale.ROOT, "Total: %d (%.1f/h) | %.2f min (%s)", total, perHour, minutes, modeTag))
-                .withStyle(ChatFormatting.WHITE));
+            .append(TranslationUtil.trans(
+                "hopper_counters.command.counter.summary",
+                String.valueOf(total),
+                String.format(Locale.ROOT, "%.1f", perHour),
+                String.format(Locale.ROOT, "%.2f", minutes),
+                modeTag
+            ).withStyle(ChatFormatting.WHITE));
         lines.add(header);
 
         List<Map.Entry<Item, Long>> sorted = new ArrayList<>(this.itemCounts.entrySet());
@@ -152,9 +160,12 @@ public final class HopperCounter {
             long count = entry.getValue();
             double itemRate = minutes <= 0.0 ? 0.0 : (count / minutes) * 60.0;
             MutableComponent row = Component.literal("  - ").withStyle(ChatFormatting.DARK_GRAY)
-                .append(item.getName(new ItemStack(item)).copy().withStyle(ChatFormatting.AQUA))
-                .append(Component.literal(String.format(Locale.ROOT, ": %d (%.1f/h)", count, itemRate))
-                    .withStyle(ChatFormatting.GRAY));
+                .append(TranslationUtil.trans(
+                    "hopper_counters.command.counter.row",
+                    item.getName(new ItemStack(item)).copy().withStyle(ChatFormatting.AQUA),
+                    String.valueOf(count),
+                    String.format(Locale.ROOT, "%.1f", itemRate)
+                ).withStyle(ChatFormatting.GRAY));
             lines.add(row);
         }
         return lines;
@@ -168,8 +179,12 @@ public final class HopperCounter {
         double minutes = this.getElapsedMinutes(server, realtime);
         double perHour = minutes <= 0.0 ? 0.0 : (total / minutes) * 60.0;
         return Component.literal("[" + this.color.getName() + "] ").withStyle(toChatFormatting(this.color), ChatFormatting.BOLD)
-            .append(Component.literal(String.format(Locale.ROOT, "%d items (%.1f/h, %.2f min)", total, perHour, minutes))
-                .withStyle(ChatFormatting.WHITE));
+            .append(TranslationUtil.trans(
+                "hopper_counters.command.counter.compact",
+                String.valueOf(total),
+                String.format(Locale.ROOT, "%.1f", perHour),
+                String.format(Locale.ROOT, "%.2f", minutes)
+            ).withStyle(ChatFormatting.WHITE));
     }
 
     public static @NotNull ChatFormatting toChatFormatting(@NotNull DyeColor color) {
